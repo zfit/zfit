@@ -1,5 +1,14 @@
 #  Copyright (c) 2024 zfit
+import pytest
+
 import zfit
+
+# Both tests count how often the function body is *traced*; with graph mode off
+# (ZFIT_DO_JIT=0) nothing is traced, so the counters stay at their eager values.
+pytestmark = pytest.mark.skipif(
+    zfit.run.get_graph_mode() is False,
+    reason="DoNotCompile/force_eager only have an effect when graph mode is on.",
+)
 
 
 def test_donotjit():

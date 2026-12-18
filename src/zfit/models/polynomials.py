@@ -174,7 +174,7 @@ def do_recurrence(x, polys, degree, recurrence):
     return polys
 
 
-legendre_polys = [lambda x: tf.ones_like(x), lambda x: x]
+legendre_polys = [tf.ones_like, lambda x: x]
 
 
 @z.function(wraps="tensor", keepalive=True, stateless_args=False)
@@ -331,7 +331,7 @@ class LegendreRepr(BaseRecursivePolynomialRepr):
 legendre_limits = Space(axes=0, limits=(Space.ANY_LOWER, Space.ANY_UPPER))
 Legendre.register_analytic_integral(func=legendre_integral, limits=legendre_limits)
 
-chebyshev_polys = [lambda x: tf.ones_like(x), lambda x: x]
+chebyshev_polys = [tf.ones_like, lambda x: x]
 
 
 @z.function(wraps="tensor", keepalive=True, stateless_args=False)
@@ -475,13 +475,13 @@ def func_integral_chebyshev1(limits, norm, params, model):
         integral += indefinite_integral(upper) - indefinite_integral(lower)
         integral = znp.reshape(integral, newshape=())
     integral *= 0.5 * model.space.volume  # rescale back to whole width
-    return integral[..., 0]
+    return integral
 
 
 chebyshev1_limits_integral = Space(axes=0, limits=(Space.ANY_LOWER, Space.ANY_UPPER))
 Chebyshev.register_analytic_integral(func=func_integral_chebyshev1, limits=chebyshev1_limits_integral)
 
-chebyshev2_polys = [lambda x: tf.ones_like(x), lambda x: x * 2]
+chebyshev2_polys = [tf.ones_like, lambda x: x * 2]
 
 
 def chebyshev2_shape(x, coeffs):
@@ -598,7 +598,7 @@ Chebyshev2.register_analytic_integral(func=func_integral_chebyshev2, limits=cheb
 
 
 def generalized_laguerre_polys_factory(alpha=0.0):
-    return [lambda x: tf.ones_like(x), lambda x: 1 + alpha - x]
+    return [tf.ones_like, lambda x: 1 + alpha - x]
 
 
 laguerre_polys = generalized_laguerre_polys_factory(alpha=0.0)
@@ -748,7 +748,7 @@ def func_integral_laguerre(limits, norm, params: dict, model):
 laguerre_limits_integral = Space(axes=0, limits=(Space.ANY_LOWER, Space.ANY_UPPER))
 Laguerre.register_analytic_integral(func=func_integral_laguerre, limits=laguerre_limits_integral)
 
-hermite_polys = [lambda x: tf.ones_like(x), lambda x: 2 * x]
+hermite_polys = [tf.ones_like, lambda x: 2 * x]
 
 
 @z.function(wraps="tensor", keepalive=True, stateless_args=False)
@@ -1021,7 +1021,8 @@ def func_integral_bernstein(limits, params, model):
     upper_integral = bernstein_integral_from_xmin_to_x(upper, coeffs, model.space)
     lower_integral = bernstein_integral_from_xmin_to_x(lower, coeffs, model.space)
 
-    return upper_integral - lower_integral
+    integral = upper_integral - lower_integral
+    return znp.reshape(integral, newshape=())
 
 
 bernstein_limits_integral = Space(axes=0, limits=(Space.ANY_LOWER, Space.ANY_UPPER))
