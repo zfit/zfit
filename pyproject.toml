@@ -129,6 +129,7 @@ test = [
     "pytest-helpers-namespace",
     "coverage>=4.5.1",
     "coverage-lcov",
+    "tqdm",  # used by tests/highstats; previously only pulled in transitively
 ]# Documentation dependencies
 
 tests = ['zfit[test]']  # backwards compatibility

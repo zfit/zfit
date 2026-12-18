@@ -1,5 +1,6 @@
 #  Copyright (c) 2024 zfit
 import copy
+import json as jsonlib
 
 import numpy as np
 import pytest
@@ -900,7 +901,14 @@ def test_params_dumpload(param_factory):
             assert pytest.approx(param.lower) == param_loaded.lower
             assert pytest.approx(param.upper) == param_loaded.upper
             assert pytest.approx(param.stepsize) == param_loaded.stepsize
-    assert json == param_loaded.to_json()
+    # The dill-pickled `func` of a ComposedParameter is not byte-stable across a dump/load
+    # round trip (on Python 3.13, pickle memoizes the reloaded function's name strings), so
+    # compare everything else exactly; the function itself is checked via `value()` above.
+    dumped = jsonlib.loads(json)
+    redumped = jsonlib.loads(param_loaded.to_json())
+    dumped.pop("func", None)
+    redumped.pop("func", None)
+    assert dumped == redumped
 
 
 data_factories = enumerate(

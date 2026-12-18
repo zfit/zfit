@@ -153,14 +153,16 @@ def test_posterior_samples_set_params_to_mean(nll, model_params):
     model_params["sigma"].set_value(orig_sigma)
 
 
-def test_posterior_samples_modern_methods(nll, model_params):
+def test_posterior_samples_modern_methods(nll, model_params, data):
     """Test modern Bayesian methods of PosteriorSamples."""
     sampler = EmceeSampler()
     result = sampler.sample(loss=nll, n_samples=100, n_warmup=10)
 
-    # Test credible intervals
+    # Test credible intervals. The posterior is centred on the (random) sample mean, so a 95%
+    # interval misses the *true* mu in ~5% of runs; the sample mean itself is reliably inside.
     mu_lower, mu_upper = result.credible_interval("mu")
-    assert mu_lower < 1.5 < mu_upper
+    sample_mean = float(np.mean(data.value()))
+    assert mu_lower < sample_mean < mu_upper
 
     # Test summary using ArviZ when available
     summary = result.summary()

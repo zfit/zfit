@@ -232,7 +232,10 @@ def test_prod_gauss_nd_mixed():
     obs1, obs2, obs3 = makeobs1(), makeobs2(), makeobs3()
     norm = (-5, 4)
     low, high = norm
-    test_values = np.random.uniform(low=low, high=high, size=(1000, 4))
+    # The integral check averages pdf * volume over uniform points; for a 4D product of peaked
+    # Gaussians a single point has a relative spread of ~6, so 1000 points (~20% noise) failed the
+    # 33% bound in ~1/10 runs. 20k points bring the noise down to ~5%.
+    test_values = np.random.uniform(low=low, high=high, size=(20_000, 4))
 
     obs4d = ["obs1", "obs2", "obs3", "obs4"]
     test_values_data = Data.from_tensor(obs=obs4d, tensor=test_values)
