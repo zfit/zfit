@@ -5,6 +5,7 @@ from __future__ import annotations
 import typing
 from collections.abc import Iterable
 
+import numpy as np
 import pydantic.v1 as pydantic
 import tensorflow as tf
 
@@ -171,6 +172,9 @@ def _preprocess_init_sum(fracs, obs, pdfs):
     are_extended = [pdf.is_extended for pdf in pdfs]
     all_extended = all(are_extended)
     no_extended = not any(are_extended)
+    # A 1D array holds one fraction per component, not a single array-valued parameter.
+    if isinstance(fracs, np.ndarray) and fracs.ndim == 1:
+        fracs = list(fracs)
     fracs = convert_to_container(fracs)
     if fracs:  # not None or empty list
         fracs = [convert_to_parameter(frac) for frac in fracs]

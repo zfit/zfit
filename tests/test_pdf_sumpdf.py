@@ -33,6 +33,23 @@ def test_analytic_integral():
     obs = zfit.Space("obs1", (-2, 5))
 
 
+@pytest.mark.parametrize("fracs", [np.array([0.2, 0.3]), np.array([0.2, 0.3, 0.5])])
+def test_numpy_fractions(fracs):
+    pdfs = create_gaussians(False)
+    mixture = zfit.pdf.SumPDF(pdfs, fracs=fracs)
+    x = np.array([-1.0, 2.0, 4.0])
+    expected = 0.2 * pdfs[0].pdf(x) + 0.3 * pdfs[1].pdf(x) + 0.5 * pdfs[2].pdf(x)
+    np.testing.assert_allclose(mixture.pdf(x), expected)
+
+
+def test_binned_numpy_fractions():
+    obs = zfit.Space("obs1", (-2, 5), binning=7)
+    pdfs = [pdf.to_binned(obs) for pdf in create_gaussians(False)[:2]]
+    mixture = zfit.pdf.BinnedSumPDF(pdfs, fracs=np.array([0.25, 0.75]))
+    expected = 0.25 * pdfs[0].rel_counts(obs) + 0.75 * pdfs[1].rel_counts(obs)
+    np.testing.assert_allclose(mixture.rel_counts(obs), expected)
+
+
 @pytest.mark.parametrize("yields", [False, [4, 3, 5], [1, 2]])
 def test_frac_behavior(yields):
     gauss1, gauss2, gauss3 = create_gaussians(yields)

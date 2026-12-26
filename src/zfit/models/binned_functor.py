@@ -61,6 +61,7 @@ class BinnedSumPDF(BaseBinnedFunctorPDF):
         Args:
             pdfs: Binned PDFs to sum.
             fracs: Fractions of the PDFs. If not given, they are created as parameters.
+                A one-dimensional NumPy array is treated like a list of fractions.
             obs: |@doc:pdf.init.obs| Observables of the
                model. This will be used as the default space of the PDF and,
                if not given explicitly, as the normalization range.
